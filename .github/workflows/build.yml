@@ -30,7 +30,7 @@ jobs:
           pip install cryptography
           mkdir -p build/assets build/inner build/outer
           python3 scripts/encrypt_panel.py app/index.html build/assets/panel.enc
-          javac -source 17 -target 17 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d build/inner_classes app/src/com/sapilada/panel/MainActivity.java
+          javac -source 17 -target 17 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d build/inner_classes app/src/com/sapilada/panel/PanelHost.java
           $ANDROID_HOME/build-tools/35.0.0/d8 --output build/inner build/inner_classes/com/sapilada/panel/*.class
           ls -lh build/inner/classes.dex
           python3 scripts/encrypt_any.py build/inner/classes.dex build/assets/payload.enc

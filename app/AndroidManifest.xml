@@ -24,10 +24,5 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name="com.sapilada.panel.MainActivity"
-            android:exported="false"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
     </application>
 </manifest>

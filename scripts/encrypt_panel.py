@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Enkripsi index.html -> assets/panel.enc (AES-256-GCM, header SP1+nonce12).
-Key 32B diturunkan persis seperti deriveKey() di MainActivity.java.
+Key 32B diturunkan persis seperti deriveKey() di PanelHost.java.
 Jalankan di CI: python3 scripts/encrypt_panel.py app/index.html assets/panel.enc
 """
 import os, sys

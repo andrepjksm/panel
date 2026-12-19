@@ -17,7 +17,7 @@ def main():
             assert nd not in data, f"needle {nd!r} bocor di {n}"
     # payload dex inner wajib terenkripsi: tidak boleh ada kelas panel di dex luar
     dex = z.read('classes.dex')
-    assert b'com/sapilada/panel/MainActivity' not in dex, "kelas panel bocor di dex luar!"
+    assert b'com/sapilada/panel/PanelHost' not in dex, "kelas panel bocor di dex luar!"
     assert b'com/sapilada/loader/LoaderActivity' in dex, "kelas loader hilang di dex luar!"
     assert 'assets/payload.enc' in names, "payload.enc hilang!"
     print("verify OK:", names)
