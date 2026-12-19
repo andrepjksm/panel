@@ -15,7 +15,7 @@
         android:usesCleartextTraffic="false">
 
         <activity
-            android:name=".loader.LoaderActivity"
+            android:name="com.sapilada.loader.LoaderActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
@@ -25,7 +25,7 @@
         </activity>
 
         <activity
-            android:name=".panel.MainActivity"
+            android:name="com.sapilada.panel.MainActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
