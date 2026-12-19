@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Sapilada — VIPci Owner</title>
+<style>
+:root{--bg:#0f141b;--card:#171f2a;--line:#273344;--txt:#e8eef6;--mut:#8fa3ba;--acc:#ffb03a;--ok:#37c978;--bad:#e5534b;--btn:#243447}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+.sub{color:var(--mut);font-size:12px;margin-top:2px}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+.pill.ok{color:#0b2e1b;background:var(--ok);border-color:var(--ok)}
+.pill.no{color:#ffd9d5;background:#5a201c;border-color:#e5534b}
+main{max-width:1060px;margin:0 auto;padding:14px 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px}
+input,select,textarea{width:100%;background:#0c1219;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:14px}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 160px}
+button{background:var(--btn);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+button:disabled{opacity:.5;cursor:wait}
+button.auto{flex:0 0 auto}
+button.warn{background:#7a2b23;border-color:#a04236}
+button.okb{background:#14532d;border-color:#1f7a43}
+.small{font-size:12px;color:var(--mut);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px}
+.mono{font-family:ui-monospace,monospace}
+.st{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.st.on{color:#0b2e1b;background:var(--ok)}
+.st.exp{color:#ffd9d5;background:#5a201c}
+.st.wait{color:#ffe1a8;background:#5a4310}
+.switch{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--txt)}
+.switch input{width:auto}
+#log{background:#0a0f16;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap;min-height:64px;max-height:180px;overflow:auto}
+.err{color:#ffb4ac;font-size:13px;min-height:18px;margin-top:8px}
+.acct{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;cursor:pointer;background:#101722}
+.acct:hover{border-color:var(--acc)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.modalBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:440px;width:100%}
+.modalBox h3{margin:0 0 8px;font-size:16px}
+.badge{display:inline-block;background:#5a201c;color:#ffd9d5;font-size:11px;padding:3px 8px;border-radius:999px;margin-bottom:8px}
+#loginWrap{max-width:480px;margin:26px auto}
+.skull{font-size:26px}
+.loginHead{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Panel Sapilada</h1><div class="sub">VIPci 8.26.0 — raw array, trial, trials</div></div>
+  <div id="modePill" class="pill no">TANPA SECRET ✗</div>
+</header>
+<main>
+  <div id="loginWrap">
+    <div class="card">
+      <div class="loginHead"><div class="skull">☠️</div><div><h2 style="margin:0">PREMIUM REALBASE</h2><div class="sub">Original Rebuild — Panel Owner</div></div></div>
+      <span class="badge">LOGIN OWNER</span>
+      <label>Link RTDB</label>
+      <input id="loginDb" type="url" autocomplete="off" value="https://sapilada-87d51-default-rtdb.asia-southeast1.firebasedatabase.app">
+      <label>Secret</label>
+      <input id="loginSecret" type="password" autocomplete="off" placeholder="Tempel secret RTDB kamu">
+      <div class="err" id="loginErr"></div>
+      <div class="row" style="margin-top:10px"><button id="btnLogin" class="auto">Login</button></div>
+      <div id="acctList"></div>
+      <p class="small">Login sukses akun tersimpan di browser ini saja. Secret hanya dipakai di tab ini, tidak ditulis ke file.</p>
+    </div>
+  </div>
+
+  <div id="mainWrap" hidden>
+    <section class="card">
+      <h2>Device Terdaftar <span id="dcount" class="pill">0</span></h2>
+      <div class="row"><input id="q" placeholder="Cari build_id / tanggal…"><button id="btnRel" class="auto">Reload</button></div>
+      <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>Build ID</th><th>Tanggal (expire)</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="drows"></tbody></table></div>
+      <p class="small">Tanggal = hari terakhir aktif. Perpanjang dihitung dari tanggal aktif terakhir, atau hari ini bila sudah lewat.</p>
+    </section>
+
+    <section class="card">
+      <h2>Tambah Device</h2>
+      <div class="row">
+        <div><label>Build ID (16 hex)</label><input id="nbid" class="mono" maxlength="16" placeholder="104a7daee50ba77c"></div>
+        <div><label>Tanggal expire</label><input id="ndate" type="date"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="btnAddDev">Tambah Device</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Entri Khusus (raw[0-3])</h2>
+      <div class="row">
+        <div><label>ADMIN url</label><input id="admUrl"></div>
+        <div><label>ADMIN url2</label><input id="admUrl2"></div>
+        <div><label>ADMIN url3</label><input id="admUrl3"></div>
+      </div>
+      <div class="row">
+        <div><label>BANNER url</label><input id="bannerUrl"></div>
+        <div><label>MAINTENANCE status</label><select id="maintStatus"><option value="inactive">inactive</option><option value="active">active</option></select></div>
+        <div><label>MAINTENANCE message</label><input id="maintMsg"></div>
+      </div>
+      <label class="switch"><input id="dialogEnabled" type="checkbox"> DIALOG enabled</label>
+      <div class="row" style="margin-top:10px"><button id="btnSaveSpecial">Simpan Entri Khusus</button></div>
+      <p class="small">Entri khusus dikenali dari `build_id`: ADMIN, BANNER, DIALOG, MAINTENANCE. Urutan dan entri device lain tidak diubah.</p>
+    </section>
+
+    <section class="card">
+      <h2>Trial</h2>
+      <div class="row">
+        <div><label>Durasi (menit)</label><input id="trialMins" type="number" min="1" max="100800"></div>
+        <div><label>Label</label><input id="trialLabel"></div>
+      </div>
+      <label class="switch"><input id="trialEnabled" type="checkbox"> Trial enabled</label>
+      <div class="row" style="margin-top:10px"><button id="btnSaveTrial">Simpan Trial</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Trial Berjalan <span id="tcount" class="pill">0</span></h2>
+      <div style="overflow:auto"><table><thead><tr><th>Build ID</th><th>Start</th><th>End</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="trows"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button id="btnClearTrials" class="warn auto">Hapus Semua Trial Berjalan</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Import / Export</h2>
+      <textarea id="io" placeholder="Export muncul di sini. Import hanya menerima object {raw:[...], trial:{...}, trials:{...}}"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="btnExp" class="auto">Export</button>
+        <button id="btnImp" class="warn auto">Import Timpa Node</button>
+      </div>
+      <p class="small">Import memvalidasi: `raw` wajib array, tiap entri wajib object dengan `build_id`. Node yang ada di JSON ditimpa per node (raw, trial, trials). Wajib secret.</p>
+    </section>
+
+    <section class="card">
+      <h2>Rules RTDB</h2>
+      <div class="row"><button id="btnShowRules" class="auto">Tampilkan Rules</button><button id="btnCopyR" class="auto">Salin Rules</button></div>
+      <textarea id="rules" readonly hidden style="margin-top:10px">{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "raw": { ".read": true },
+    "trial": { ".read": true },
+    "trials": { ".read": true, ".write": true }
+  }
+}</textarea>
+      <p class="small"><b>Sudah dipublish untuk sapilada.</b> Root tetap tertutup (401 tanpa auth). Panel, bot, dan app menulis pakai secret bila perlu. `trials.write:true` masih longgar karena jalur tulis app belum selesai ditrace — ketatkan setelah fase tulis ketemu.</p>
+    </section>
+
+    <section class="card"><h2>Log</h2><div id="log"></div></section>
+  </div>
+
+  <div id="confirmModal" class="modal" hidden>
+    <div class="modalBox"><h3 id="cmTitle">Konfirmasi</h3><div id="cmText" style="white-space:pre-wrap"></div>
+    <div class="row" style="margin-top:14px"><button id="cmNo">Batal</button><button id="cmYes" class="warn">Ya, Lanjut</button></div></div>
+  </div>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const SESS={db:'',secret:''};
+let rawAll=[], trialCfg=null, trialsMap={};
+const SPECIALS=['ADMIN','BANNER','DIALOG','MAINTENANCE'];
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function log(m){const el=$('log'); if(!el) return; const t=new Date().toLocaleTimeString('id-ID'); el.textContent=`[${t}] ${m}\n`+el.textContent}
+function base(){return (SESS.db||'').trim().replace(/\/+$/,'')}
+function secret(){return (SESS.secret||'').trim()}
+function url(path){const s=secret(); return base()+path+(s?`?auth=${encodeURIComponent(s)}`:'')}
+async function fetchTO(u,opts){
+  const c=new AbortController(); const to=setTimeout(()=>c.abort(),15000);
+  try{return await fetch(u,{...opts,signal:c.signal,cache:'no-store'})}catch(e){throw new Error('Jaringan/timeout: '+e.message)}finally{clearTimeout(to)}
+}
+async function req(method,path,body){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body!==undefined) opts.body=JSON.stringify(body);
+  const r=await fetchTO(url(path),opts);
+  const txt=await r.text();
+  let data=null; try{data=txt?JSON.parse(txt):null}catch{data=txt}
+  if(!r.ok) throw new Error(method+' '+path+' HTTP '+r.status+': '+String(txt).slice(0,200));
+  return data;
+}
+function todayISO(){const d=new Date();const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
+function parseDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const d=new Date(+m[1],+m[2]-1,+m[3]);return isNaN(d)?null:d}
+function fmtDate(d){const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`}
+function extendDate(expStr,days){const today=parseDate(todayISO());let baseD=parseDate(expStr)||today;if(baseD<today)baseD=today;const out=new Date(baseD);out.setDate(out.getDate()+days);return fmtDate(out)}
+function setBusy(on){document.querySelectorAll('button').forEach(b=>{if(b.id==='cmYes'||b.id==='cmNo')return;b.disabled=on})}
+function needSecret(){if(!secret()){log('Butuh secret. Login ulang dengan secret.');return false}return true}
+async function guard(fn){try{return await fn()}catch(e){log('ERR: '+e.message);throw e}}
+let cmResolve=null;
+function confirmAsk(title,text){
+  $('cmTitle').textContent=title; $('cmText').textContent=text; $('confirmModal').hidden=false;
+  return new Promise(res=>{cmResolve=res});
+}
+$('cmYes').onclick=()=>{$('confirmModal').hidden=true; if(cmResolve){cmResolve(true);cmResolve=null}};
+$('cmNo').onclick=()=>{$('confirmModal').hidden=true; if(cmResolve){cmResolve(false);cmResolve=null}};
+function devStatus(dateStr){
+  const t=todayISO();
+  if(!dateStr) return ['—','wait','TANPA TANGGAL'];
+  if(dateStr<t) return [dateStr,'exp','EXPIRED'];
+  if(dateStr===t) return [dateStr,'wait','HARI INI TERAKHIR'];
+  return [dateStr,'on','AKTIF'];
+}
+function isSpecial(e){return e&&typeof e==='object'&&SPECIALS.includes(e.build_id)}
+function devices(){return rawAll.filter(e=>e&&typeof e==='object'&&!isSpecial(e)&&e.build_id)}
+function findSpecial(id){return rawAll.find(e=>e&&e.build_id===id)||null}
+function renderDevices(){
+  const q=($('q').value||'').toLowerCase();
+  const list=devices().filter(e=>!q||String(e.build_id).toLowerCase().includes(q)||String(e.date||'').includes(q));
+  $('dcount').textContent=String(devices().length)+' device';
+  if(!list.length){$('drows').innerHTML='<tr><td colspan="4" class="small">Tidak ada device. Tambah Build ID dari dialog app (AUTO-COPY).</td></tr>';return}
+  $('drows').innerHTML=list.map(e=>{
+    const bid=String(e.build_id); const [d,cls,label]=devStatus(e.date);
+    const up=e.updatedAt!==undefined?`<div class="small">updatedAt ${esc(e.updatedAt)}</div>`:'';
+    return `<tr><td class="mono"><b>${esc(bid)}</b>${up}</td><td class="mono">${esc(d)}</td><td><span class="st ${cls}">${label}</span></td><td style="white-space:nowrap"><button class="okb" data-act="ext1" data-k="${esc(bid)}">+1 Hari</button> <button class="okb" data-act="ext7" data-k="${esc(bid)}">+7 Hari</button> <button class="okb" data-act="ext30" data-k="${esc(bid)}">+30 Hari</button> <button data-act="copy" data-k="${esc(bid)}">Salin</button> <button class="warn" data-act="del" data-k="${esc(bid)}">Hapus</button></td></tr>`;
+  }).join('');
+}
+function renderSpecials(){
+  const a=findSpecial('ADMIN')||{}, b=findSpecial('BANNER')||{}, d=findSpecial('DIALOG')||{}, m=findSpecial('MAINTENANCE')||{};
+  $('admUrl').value=a.url||''; $('admUrl2').value=a.url2||''; $('admUrl3').value=a.url3||'';
+  $('bannerUrl').value=b.url||'';
+  $('dialogEnabled').checked=!!d.enabled;
+  $('maintStatus').value=(m.status==='active')?'active':'inactive';
+  $('maintMsg').value=m.message||'';
+}
+function renderTrial(){
+  $('trialEnabled').checked=!!(trialCfg&&trialCfg.enabled);
+  $('trialMins').value=(trialCfg&&trialCfg.duration_minutes)||1440;
+  $('trialLabel').value=(trialCfg&&trialCfg.label)||'TRIAL 1D';
+}
+function renderTrials(){
+  const ids=Object.keys(trialsMap||{});
+  $('tcount').textContent=String(ids.length)+' jalan';
+  if(!ids.length){$('trows').innerHTML='<tr><td colspan="5" class="small">Tidak ada trial berjalan (trials null/kosong).</td></tr>';return}
+  $('trows').innerHTML=ids.map(id=>{
+    const t=trialsMap[id]||{}; const end=Number(t.end||0); const left=end?Math.max(0,Math.round((end-Date.now())/60000))+' mnt':'—';
+    return `<tr><td class="mono">${esc(id)}</td><td class="mono">${esc(t.start??'—')}</td><td class="mono">${esc(t.end??'—')}<div class="small">sisa ${left}</div></td><td>${esc(t.status||'—')}</td><td><button class="warn" data-tdel="${esc(id)}">Hapus</button></td></tr>`;
+  }).join('');
+}
+async function loadAll(silent){
+  const [raw,trial,trials]=await Promise.all([req('GET','/raw.json'),req('GET','/trial.json'),req('GET','/trials.json')]);
+  rawAll=Array.isArray(raw)?raw:(raw?Object.values(raw):[]);
+  trialCfg=trial||null;
+  trialsMap=(trials&&typeof trials==='object')?trials:{};
+  renderDevices(); renderSpecials(); renderTrial(); renderTrials();
+  if(!silent) log('Data dimuat. Device: '+devices().length+', trial berjalan: '+Object.keys(trialsMap).length+'.');
+}
+async function saveRaw(note){
+  if(!needSecret()) throw new Error('no secret');
+  await req('PUT','/raw.json',rawAll);
+  log(note||'raw disimpan.');
+  await loadAll(true);
+}
+function ensureSpecial(id,defaults){
+  let e=findSpecial(id);
+  if(!e){e={build_id:id,...defaults}; rawAll.unshift(e)}
+  return e;
+}
+async function tryLogin(secretVal,dbVal){
+  SESS.db=(dbVal||$('loginDb').value||'').trim().replace(/\/+$/,'');
+  SESS.secret=String(secretVal!==undefined&&secretVal!==null?secretVal:($('loginSecret')?$('loginSecret').value:'')).trim();
+  if(!SESS.db||!SESS.secret) throw new Error('Isi Link RTDB dan Secret dulu.');
+  const data=await req('GET','/raw.json');
+  if(!Array.isArray(data)&&data!==null) throw new Error('raw.json bukan array. DB salah atau skema beda.');
+  $('loginWrap').hidden=true; $('mainWrap').hidden=false;
+  $('modePill').textContent='OWNER ✓'; $('modePill').className='pill ok';
+  saveAccount(SESS.db,SESS.secret);
+  await loadAll();
+  $('ndate').value=todayISO();
+}
+const ACCT_KEY='sapilada_accounts_v1';
+function loadAccounts(){try{const a=JSON.parse(localStorage.getItem(ACCT_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.db&&x.secret):[]}catch{return[]}}
+function saveAccounts(list){localStorage.setItem(ACCT_KEY,JSON.stringify(list))}
+function saveAccount(db,sec){const list=loadAccounts().filter(x=>x.db!==db);list.unshift({db,secret:sec});saveAccounts(list);renderAccts()}
+function renderAccts(){
+  const list=loadAccounts(); const box=$('acctList'); if(!box) return;
+  box.innerHTML=list.length?('<div class="small" style="margin-top:10px">Akun tersimpan (klik untuk masuk):</div>'+list.map((a,i)=>`<div class="acct" data-acct="${i}"><b>Akun ${i+1}</b><div class="small mono">${esc(a.db)}</div></div>`).join('')):'';
+  box.querySelectorAll('[data-acct]').forEach(el=>{el.onclick=async()=>{const a=loadAccounts()[+el.dataset.acct]; if(!a)return; $('loginDb').value=a.db; $('loginSecret').value=a.secret; await doLogin(a.secret,a.db)}});
+}
+async function doLogin(sec,db){
+  setBusy(true); $('loginErr').textContent='';
+  try{await tryLogin(sec,db); log('Login OK.')}
+  catch(e){$('loginErr').textContent=e.message; log('Login gagal: '+e.message)}
+  finally{setBusy(false)}
+}
+$('btnLogin').onclick=()=>doLogin();
+$('btnRel').onclick=()=>guard(async()=>{setBusy(true);try{await loadAll()}finally{setBusy(false)}});
+$('q').addEventListener('input',renderDevices);
+$('btnAddDev').onclick=()=>guard(async()=>{
+  if(!needSecret())return;
+  const bid=$('nbid').value.trim().toLowerCase(), date=$('ndate').value||todayISO();
+  if(!/^[0-9a-f]{16}$/.test(bid)){log('Build ID harus 16 hex.');return}
+  if(!parseDate(date)){log('Tanggal tidak valid.');return}
+  if(devices().some(e=>String(e.build_id).toLowerCase()===bid)){log('Build ID sudah terdaftar.');return}
+  setBusy(true);
+  try{rawAll.push({build_id:bid,date}); $('nbid').value=''; await saveRaw('Device '+bid+' ditambah, expire '+date+'.')}
+  finally{setBusy(false)}
+});
+$('drows').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-act]'); if(!b)return;
+  const bid=b.dataset.k, act=b.dataset.act;
+  if(act==='copy'){await navigator.clipboard.writeText(bid); log('Build ID disalin: '+bid); return}
+  if(!needSecret())return;
+  setBusy(true);
+  try{
+    if(act.startsWith('ext')){
+      const days=act==='ext1'?1:act==='ext7'?7:30;
+      const e=rawAll.find(x=>String(x.build_id)===bid); if(!e) throw new Error('device tidak ketemu');
+      const old=e.date||'—', nw=extendDate(e.date,days);
+      if(!await confirmAsk('Perpanjang Device','Perpanjang '+bid+'?\n'+old+' -> '+nw+' (+'+days+' hari)'))return;
+      e.date=nw; await saveRaw('Diperpanjang: '+bid+' -> '+nw);
+    }else if(act==='del'){
+      if(!await confirmAsk('Hapus Device','Hapus device '+bid+' dari raw?\nDialog verifikasi akan muncul lagi di HP itu.'))return;
+      rawAll=rawAll.filter(x=>String(x.build_id)!==bid);
+      await saveRaw('Device dihapus: '+bid);
+    }
+  }catch(e){log('ERR: '+e.message)}finally{setBusy(false)}
+});
+$('btnSaveSpecial').onclick=()=>guard(async()=>{
+  if(!needSecret())return;
+  if(!await confirmAsk('Simpan Entri Khusus','Simpan ADMIN/BANNER/DIALOG/MAINTENANCE sekarang?\nPerubahan berlaku ke semua device.'))return;
+  setBusy(true);
+  try{
+    const a=ensureSpecial('ADMIN',{url:'',url2:'',url3:''}); a.url=$('admUrl').value.trim(); a.url2=$('admUrl2').value.trim(); a.url3=$('admUrl3').value.trim();
+    const b=ensureSpecial('BANNER',{url:''}); b.url=$('bannerUrl').value.trim();
+    const d=ensureSpecial('DIALOG',{enabled:true}); d.enabled=$('dialogEnabled').checked;
+    const m=ensureSpecial('MAINTENANCE',{message:'',status:'inactive'}); m.message=$('maintMsg').value; m.status=$('maintStatus').value;
+    // keep canonical specials first in original relative order is not required by app (search by build_id); order preserved as-is.
+    await saveRaw('Entri khusus disimpan.');
+  }finally{setBusy(false)}
+});
+$('btnSaveTrial').onclick=()=>guard(async()=>{
+  if(!needSecret())return;
+  const mins=parseInt($('trialMins').value,10);
+  if(!mins||mins<1||mins>100800){log('Durasi trial tidak valid (1-100800 menit).');return}
+  setBusy(true);
+  try{await req('PUT','/trial.json',{duration_minutes:mins,enabled:$('trialEnabled').checked,label:$('trialLabel').value.trim()||'TRIAL 1D'}); log('Trial disimpan.'); await loadAll(true)}
+  finally{setBusy(false)}
+});
+$('trows').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-tdel]'); if(!b)return;
+  if(!needSecret())return;
+  const id=b.dataset.tdel;
+  if(!await confirmAsk('Hapus Trial','Hapus trial berjalan '+id+'?'))return;
+  setBusy(true);
+  try{await req('DELETE','/trials/'+encodeURIComponent(id)+'.json'); log('Trial dihapus: '+id); await loadAll(true)}
+  catch(e){log('ERR: '+e.message)}finally{setBusy(false)}
+});
+$('btnClearTrials').onclick=()=>guard(async()=>{
+  if(!needSecret())return;
+  if(!await confirmAsk('Hapus Semua Trial','Hapus SEMUA trial berjalan di node trials?'))return;
+  setBusy(true);
+  try{await req('DELETE','/trials.json'); log('Semua trial berjalan dihapus.'); await loadAll(true)}
+  finally{setBusy(false)}
+});
+$('btnExp').onclick=()=>guard(async()=>{
+  setBusy(true);
+  try{const all=await req('GET','/.json'); $('io').value=JSON.stringify(all,null,2); log('Export selesai (root dengan secret).')}
+  finally{setBusy(false)}
+});
+$('btnImp').onclick=()=>guard(async()=>{
+  if(!needSecret())return;
+  let data;
+  try{data=JSON.parse($('io').value)}catch(e){log('JSON import tidak valid: '+e.message);return}
+  if(!data||typeof data!=='object'||Array.isArray(data)){log('Import wajib object {raw,trial,trials}.');return}
+  if('raw' in data){
+    if(!Array.isArray(data.raw)){log('raw wajib array.');return}
+    for(const e of data.raw){if(!e||typeof e!=='object'||!e.build_id){log('Tiap entri raw wajib object dengan build_id. Import dibatalkan.');return}}
+  }
+  if(!await confirmAsk('Import Timpa Node','Timpa node yang ada di JSON ini?\nHanya node raw/trial/trials yang disentuh.'))return;
+  setBusy(true);
+  try{
+    if('raw' in data) await req('PUT','/raw.json',data.raw);
+    if('trial' in data) await req('PUT','/trial.json',data.trial);
+    if('trials' in data) await req('PUT','/trials.json',data.trials);
+    log('Import selesai.'); await loadAll(true);
+  }finally{setBusy(false)}
+});
+$('btnShowRules').onclick=()=>{
+  const box=$('rules'); const show=box.hidden;
+  box.hidden=!show; $('btnShowRules').textContent=show?'Sembunyikan Rules':'Tampilkan Rules';
+};
+$('btnCopyR').onclick=async()=>{
+  await navigator.clipboard.writeText($('rules').textContent.trim());
+  log('Rules disalin. Tempel di Firebase Console > Realtime Database > Rules, lalu Publish (sudah publish untuk DB ini).');
+};
+(function init(){
+  $('ndate').value=todayISO();
+  renderAccts();
+})();
+</script>
+</body>
+</html>
