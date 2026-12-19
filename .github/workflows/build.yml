@@ -20,28 +20,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK + NDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-34 build-tools;35.0.0 ndk;27.0.12077973'
-
-      - name: Install Rust + targets
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android,armv7-linux-androideabi
-
-      - name: Rust linker ke clang NDK
-        run: |
-          NDK=$(echo $ANDROID_HOME/ndk/* | awk '{print $NF}')
-          echo "NDK=$NDK"
-          mkdir -p native/.cargo
-          cat > native/.cargo/config.toml <<EOF
-          [target.aarch64-linux-android]
-          linker = "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
-          [target.armv7-linux-androideabi]
-          linker = "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi24-clang"
-          EOF
-          cat native/.cargo/config.toml
+          packages: 'platforms;android-34 build-tools;35.0.0'
 
       - name: Encrypt panel
         run: |
@@ -49,42 +31,13 @@ jobs:
           mkdir -p build/assets
           python3 scripts/encrypt_panel.py app/index.html build/assets/panel.enc
 
-      - name: Compile Java
+      - name: Compile Java + dex
         run: |
-          mkdir -p build/classes
+          mkdir -p build/classes build/dexout
           javac -source 17 -target 17 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d build/classes app/src/com/sapilada/panel/MainActivity.java
           ls -R build/classes
-
-      - name: R8 acak dex (mapping untuk Rust gen)
-        run: |
-          mkdir -p build/dexout
-          cat > build/proguard.pro <<'EOF'
-          -keep,allowobfuscation class com.sapilada.panel.MainActivity { public <init>(...); }
-          EOF
-          ls build/classes/com/sapilada/panel/
-          java -cp $ANDROID_HOME/build-tools/35.0.0/lib/d8.jar com.android.tools.r8.R8 \
-            --release \
-            --pg-conf build/proguard.pro \
-            --pg-map-output build/mapping.txt \
-            --lib $ANDROID_HOME/platforms/android-34/android.jar \
-            --output build/dexout \
-            build/classes/com/sapilada/panel/*.class
+          $ANDROID_HOME/build-tools/35.0.0/d8 --output build/dexout build/classes/com/sapilada/panel/*.class
           ls -lh build/dexout/classes.dex
-
-      - name: Generate Rust binding dari mapping
-        run: |
-          python3 scripts/gen_from_mapping.py build/mapping.txt native/src/gen.rs app/AndroidManifest.xml
-          cat native/src/gen.rs
-
-      - name: Build Rust native dua ABI
-        working-directory: native
-        run: |
-          cargo build --release --target aarch64-linux-android
-          cargo build --release --target armv7-linux-androideabi
-          mkdir -p ../build/lib/arm64-v8a ../build/lib/armeabi-v7a
-          cp target/aarch64-linux-android/release/libsapilada_panel_native.so ../build/lib/arm64-v8a/libsapilada_native.so
-          cp target/armv7-linux-androideabi/release/libsapilada_panel_native.so ../build/lib/armeabi-v7a/libsapilada_native.so
-          ls -lh ../build/lib/*/libsapilada_native.so
 
       - name: Pack unsigned APK
         run: |
@@ -99,8 +52,6 @@ jobs:
           import zipfile
           z = zipfile.ZipFile('build/panel_unsigned.apk', 'a', zipfile.ZIP_DEFLATED)
           z.write('build/dexout/classes.dex', 'classes.dex')
-          z.write('build/lib/arm64-v8a/libsapilada_native.so', 'lib/arm64-v8a/libsapilada_native.so')
-          z.write('build/lib/armeabi-v7a/libsapilada_native.so', 'lib/armeabi-v7a/libsapilada_native.so')
           z.close()
           print(zipfile.ZipFile('build/panel_unsigned.apk').namelist())
           PY
