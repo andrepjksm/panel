@@ -20,7 +20,7 @@ def parse(path):
             if cur == "com.sapilada.panel.MainActivity":
                 cls_new = hm.group(2).replace(".", "/")
             continue
-        mm = re.match(r'^\s+.*\b(n1|n2)\(.*\) -> (\S+):\s*$', line)
+        mm = re.match(r'^\s+.*\b(n1|n2)\(.*\) -> (\S+):?\s*$', line)
         if mm and cur == "com.sapilada.panel.MainActivity":
             if mm.group(1) == "n1": m1 = mm.group(2)
             else: m2 = mm.group(2)
