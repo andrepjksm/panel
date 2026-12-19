@@ -25,18 +25,22 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;35.0.0'
 
-      - name: Encrypt panel
+      - name: Encrypt panel html + payload dex
         run: |
           pip install cryptography
-          mkdir -p build/assets
+          mkdir -p build/assets build/inner build/outer
           python3 scripts/encrypt_panel.py app/index.html build/assets/panel.enc
+          javac -source 17 -target 17 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d build/inner_classes app/src/com/sapilada/panel/MainActivity.java
+          $ANDROID_HOME/build-tools/35.0.0/d8 --output build/inner build/inner_classes/com/sapilada/panel/*.class
+          ls -lh build/inner/classes.dex
+          python3 scripts/encrypt_any.py build/inner/classes.dex build/assets/payload.enc
 
-      - name: Compile Java + dex
+      - name: Compile loader + dex luar
         run: |
-          mkdir -p build/classes build/dexout
-          javac -source 17 -target 17 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d build/classes app/src/com/sapilada/panel/MainActivity.java
-          ls -R build/classes
-          $ANDROID_HOME/build-tools/35.0.0/d8 --output build/dexout build/classes/com/sapilada/panel/*.class
+          mkdir -p build/loader_classes build/dexout
+          javac -source 17 -target 17 -classpath $ANDROID_HOME/platforms/android-34/android.jar -d build/loader_classes app/src/com/sapilada/loader/LoaderActivity.java
+          ls -R build/loader_classes
+          $ANDROID_HOME/build-tools/35.0.0/d8 --output build/dexout build/loader_classes/com/sapilada/loader/*.class
           ls -lh build/dexout/classes.dex
 
       - name: Pack unsigned APK

@@ -1,10 +1,10 @@
-# Panel Sapilada APK (WebView biasa, panel.enc AES)
+# Panel Sapilada APK (loader + payload terenkripsi)
 
-index.html dienkripsi AES-256-GCM -> assets/panel.enc. MainActivity.java decrypt di runtime dan WebView load data:text/html.
+- dex luar cuma loader kecil: decrypt payload.enc -> InMemoryDexClassLoader -> start inner MainActivity
+- index.html full enc: assets/panel.enc AES-256-GCM (SP1)
+- payload dex inner full enc: assets/payload.enc AES-256-GCM (SP1)
+- Nama asset dan kelas tujuan di loader disembunyikan (char codes), string panel 0 hit di zip
+- Package: com.sapilada.panel, label Panel Sapilada
+- Signer: panel.keystore lewat Secrets
 
-- Package: com.sapilada.panel
-- Label: Panel Sapilada
-- Signer: panel.keystore lewat Secrets (PANEL_KEYSTORE_B64 / PANEL_KS_PASS / PANEL_KEY_ALIAS)
-
-Push ke GitHub -> Actions otomatis -> artifact PanelSapilada.
-Update panel: ganti app/index.html lalu push.
+Push -> Actions otomatis -> artifact PanelSapilada. Update: ganti app/index.html lalu push.
